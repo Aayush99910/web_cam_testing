@@ -11,7 +11,7 @@ roughly 0.5–1.5s behind. Every broadcast is also saved to `backend/recordings/
 | `WS /ws/broadcast` | chunks up; server appends them to a `.webm` file |
 | `WS /ws/view` | server sends each new viewer the webm header, then live chunks |
 | `MediaSource` | viewer appends chunks and seeks to the live edge |
-| `GET /` | backend serves its own viewer page, so `:8000` is watchable alone |
+| `GET /` | backend serves its own viewer page, so `:8200` is watchable alone |
 
 Vite proxies `/api` and `/ws` to the backend, so the whole app is same-origin
 and a single tunnel covers it.
@@ -24,9 +24,9 @@ cd ../frontend && npm install
 cd .. && ./run.sh
 ```
 
-- Broadcast: http://localhost:5173/
-- Watch: http://localhost:5173/view.html
-- Watch (straight from the backend, no frontend): http://localhost:8000/
+- Broadcast: http://localhost:6400/
+- Watch: http://localhost:6400/view.html
+- Watch (straight from the backend, no frontend): http://localhost:8200/
 
 On the LAN, swap `localhost` for the machine's IP. Watching works over plain
 http; **broadcasting does not** — `getUserMedia` needs a secure context, and

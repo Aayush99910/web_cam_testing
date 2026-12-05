@@ -1,11 +1,14 @@
 import { defineConfig } from "vite";
 import { resolve } from "node:path";
 
-const BACKEND = process.env.BACKEND_ORIGIN ?? "http://localhost:8000";
+// Ports stay off the machine's reserved list (5173, 8000, 6300, 7474, 27017, …).
+const PORT = Number(process.env.FRONTEND_PORT ?? 6400);
+const BACKEND = process.env.BACKEND_ORIGIN ?? "http://localhost:8200";
 
 export default defineConfig({
   server: {
-    port: 5173,
+    port: PORT,
+    strictPort: true,                // fail loudly instead of drifting onto a reserved port
     host: true,                      // listen on 0.0.0.0 for LAN access
     allowedHosts: [".trycloudflare.com"],
     proxy: {

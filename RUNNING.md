@@ -27,12 +27,12 @@ or hand the link to someone else.
 ./run.sh
 ```
 
-Backend on `:8000`, frontend on `:5173`. `Ctrl-C` stops both — the script kills
+Backend on `:8200`, frontend on `:6400`. `Ctrl-C` stops both — the script kills
 the backend on exit.
 
-- Broadcast — http://localhost:5173/
-- Watch — http://localhost:5173/view.html
-- Watch on the backend — http://localhost:8000/
+- Broadcast — http://localhost:6400/
+- Watch — http://localhost:6400/view.html
+- Watch on the backend — http://localhost:8200/
 
 That last one is served by FastAPI itself, so it works even with the frontend
 stopped. Handy for checking the stream is really arriving. Broadcasting still
@@ -40,6 +40,26 @@ needs the frontend.
 
 From another device on your wifi, swap `localhost` for this Mac's IP
 (`ipconfig getifaddr en0`). Watching works; broadcasting won't, per above.
+
+## Ports
+
+The app runs on **6400** (frontend) and **8200** (backend), chosen to stay clear
+of ports this machine already uses for other projects:
+
+```
+1025 1125 5173 5500 5550 5600 5700 5800 5900
+6100 6200 6300 7474 7687 8000 8025 8080 8100
+9000 11434 27017
+```
+
+Vite uses `strictPort`, so it fails loudly on a clash rather than quietly
+drifting onto a neighbouring port. To change either:
+
+```bash
+FRONTEND_PORT=6500 BACKEND_PORT=8300 ./run.sh
+```
+
+`tunnel.sh` reads `FRONTEND_PORT` too.
 
 ## Adding the tunnel
 
@@ -71,7 +91,7 @@ Cloudflare.
 cloudflared tunnel login
 cloudflared tunnel create webcam
 cloudflared tunnel route dns webcam webcam.yourdomain.com
-cloudflared tunnel run --url http://localhost:5173 webcam
+cloudflared tunnel run --url http://localhost:6400 webcam
 ```
 
 The name stays put across restarts, so `webcam.yourdomain.com` always works.
@@ -83,7 +103,7 @@ site. Click the icon at the left of the address bar, reset the camera
 permission, reload.
 
 **Viewer says "reconnecting…" forever** — the backend isn't up. Check
-`curl localhost:8000/api/status`; if nothing answers, `run.sh` died — look at
+`curl localhost:8200/api/status`; if nothing answers, `run.sh` died — look at
 its output.
 
 **Viewer stays black while the broadcaster shows "live"** — usually Safari,
