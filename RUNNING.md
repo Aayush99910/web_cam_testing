@@ -61,7 +61,10 @@ FRONTEND_PORT=6500 BACKEND_PORT=8300 ./run.sh
 
 `tunnel.sh` reads `FRONTEND_PORT` too.
 
-## Adding the tunnel
+## The tunnel
+
+Needed only to use a **camera from a device that isn't this Mac**. Watching
+never needs it. Broadcasting from this Mac never needs it either.
 
 Second terminal, with `run.sh` already going:
 
@@ -69,23 +72,50 @@ Second terminal, with `run.sh` already going:
 ./tunnel.sh
 ```
 
-It prints a URL like `https://newspapers-walking-nursery-russia.trycloudflare.com`.
-That one address serves the whole app — Vite proxies `/api` and `/ws` to the
-backend, so there's nothing else to expose and no config to change.
+It waits for Cloudflare, then prints the two links:
 
-Two catches:
+```
+  Broadcast   https://they-server-having-correctly.trycloudflare.com/
+  Watch       https://they-server-having-correctly.trycloudflare.com/view.html
+```
 
-- **The URL is new every run.** Quick tunnels are disposable. If you need one
-  that survives a restart, see below.
-- **It's public and unauthenticated.** Anyone with the link can watch *or*
-  broadcast. Close the tunnel when you're done.
+That one hostname serves the whole app. Vite proxies `/api` and `/ws` to the
+backend, so there is nothing else to expose and no config to touch — the pages
+build their WebSocket URL from `location.host`, which is why the same code works
+on localhost, on the LAN, and here.
 
-`Ctrl-C` ends it. The app keeps running on localhost.
+`Ctrl-C` closes the tunnel. The app keeps running locally.
+
+### The URL changes every run
+
+Expected. These are *quick tunnels* — no account, no registration, a random
+hostname assigned at startup and released at shutdown. Restart `tunnel.sh` and
+you get a different one:
+
+```
+run 1   https://latest-shift-patterns-competitive.trycloudflare.com
+run 2   https://they-server-having-correctly.trycloudflare.com
+```
+
+So the routine each session is: start the tunnel, copy the link it prints, send
+that. Anything you shared earlier is dead. Don't put one in a doc, a README, or
+a calendar invite — it will not be there when someone clicks it.
+
+### It is public while it is open
+
+No password, no allowlist. Anyone holding the link can watch **or** broadcast,
+from anywhere. That is the trade for not configuring anything. Close it when
+you're done:
+
+```bash
+pkill -f "cloudflared tunnel"
+```
 
 ## A stable URL
 
-Worth doing only if you're tired of pasting a new link. Needs a domain on
-Cloudflare.
+Only if the rotating hostname becomes a nuisance. Requires a domain whose DNS
+is on Cloudflare — without one this route is closed, and the LAN or a quick
+tunnel are your options.
 
 ```bash
 cloudflared tunnel login
@@ -94,7 +124,9 @@ cloudflared tunnel route dns webcam webcam.yourdomain.com
 cloudflared tunnel run --url http://localhost:6400 webcam
 ```
 
-The name stays put across restarts, so `webcam.yourdomain.com` always works.
+The name is registered to your account, so `webcam.yourdomain.com` resolves to
+the same tunnel after every restart and reboot. Add that hostname to
+`allowedHosts` in `frontend/vite.config.ts` alongside `.trycloudflare.com`.
 
 ## When something's off
 
@@ -114,6 +146,11 @@ viewer that connected mid-stream before the server had one has nothing to show.
 **Vite says "Blocked request … not allowed"** — a host that isn't in
 `allowedHosts` in `frontend/vite.config.ts`. `.trycloudflare.com` is already
 listed; add your own domain if you set up a named tunnel.
+
+**`tunnel.sh` says "failed to parse quick Tunnel ID: invalid UUID length: 0"**
+— Cloudflare refused to hand out a hostname, usually after several quick
+tunnels in a row. Nothing is wrong on your side. Wait a minute and run it
+again.
 
 **Port already in use** — an old run is still alive:
 `pkill -f "uvicorn main:app"; pkill -f vite`
