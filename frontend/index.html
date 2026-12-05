@@ -2,18 +2,40 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Record — Webcam</title>
+    <title>Record — Interview</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <main>
-      <h1>Record</h1>
-      <video id="preview" autoplay muted playsinline></video>
-      <div class="row">
-        <button id="start">Start recording</button>
-        <button id="stop" disabled>Stop recording</button>
+    <main class="wide">
+      <header class="bar">
+        <h1>Interview</h1>
         <span id="status" class="pill">not recording</span>
+      </header>
+
+      <div class="grid">
+        <section class="stage">
+          <video id="preview" autoplay muted playsinline></video>
+          <div class="row">
+            <button id="start">Start recording</button>
+            <button id="stop" disabled>Stop recording</button>
+            <span id="elapsed" class="mono">00:00</span>
+          </div>
+        </section>
+
+        <aside class="panel">
+          <div class="panel-head">
+            <span id="counter" class="muted">Question 1 of 8</span>
+            <span id="qtimer" class="mono">00:00</span>
+          </div>
+          <p id="question" class="question">—</p>
+          <div class="row">
+            <button id="prev" class="ghost" disabled>Previous</button>
+            <button id="next">Next question</button>
+          </div>
+          <ol id="list" class="list"></ol>
+        </aside>
       </div>
+
       <p class="hint">Watch page: <a href="/view.html" target="_blank">/view.html</a></p>
     </main>
     <script type="module" src="/src/broadcast.ts"></script>

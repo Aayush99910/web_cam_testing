@@ -1,4 +1,5 @@
 import asyncio
+import json
 from datetime import datetime
 from pathlib import Path
 
@@ -27,6 +28,7 @@ class Hub:
         self.mime: str = "video/webm;codecs=vp8,opus"
         self.live: bool = False
         self.viewers: set[WebSocket] = set()
+        self.question: dict | None = None  # what the interviewer is asking now
         self.lock = asyncio.Lock()
 
     async def start(self, mime: str) -> None:
@@ -35,9 +37,14 @@ class Hub:
         self.live = True
         await self.notify({"type": "live", "mime": mime})
 
+    async def set_question(self, question: dict) -> None:
+        self.question = question
+        await self.notify({"type": "question", **question})
+
     async def stop(self) -> None:
         self.live = False
         self.header = None
+        self.question = None
         await self.notify({"type": "offline"})
 
     async def add_viewer(self, ws: WebSocket) -> None:
@@ -45,6 +52,8 @@ class Hub:
             self.viewers.add(ws)
         if self.live:
             await ws.send_json({"type": "live", "mime": self.mime})
+            if self.question:
+                await ws.send_json({"type": "question", **self.question})
             if self.header:
                 await ws.send_bytes(self.header)
         else:
@@ -85,7 +94,12 @@ async def watch():
 
 @app.get("/api/status")
 async def status():
-    return {"live": hub.live, "viewers": len(hub.viewers), "mime": hub.mime}
+    return {
+        "live": hub.live,
+        "viewers": len(hub.viewers),
+        "mime": hub.mime,
+        "question": hub.question,
+    }
 
 
 @app.websocket("/ws/broadcast")
@@ -104,6 +118,22 @@ async def ws_broadcast(ws: WebSocket):
             if data:
                 f.write(data)
                 await hub.broadcast(data)
+                continue
+
+            text = msg.get("text")
+            if text:
+                try:
+                    payload = json.loads(text)
+                except json.JSONDecodeError:
+                    continue
+                if payload.get("type") == "question":
+                    await hub.set_question(
+                        {
+                            "index": payload.get("index", 0),
+                            "total": payload.get("total", 0),
+                            "text": payload.get("text", ""),
+                        }
+                    )
     except WebSocketDisconnect:
         pass
     finally:

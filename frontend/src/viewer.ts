@@ -2,6 +2,8 @@ import { WS_BASE, MIME } from "./config";
 
 const player = document.getElementById("player") as HTMLVideoElement;
 const status = document.getElementById("status") as HTMLSpanElement;
+const questionEl = document.getElementById("question") as HTMLParagraphElement;
+const counterEl = document.getElementById("counter") as HTMLSpanElement;
 
 function setStatus(text: string, live = false) {
   status.textContent = text;
@@ -52,8 +54,13 @@ function connect() {
       if (msg.type === "live") {
         setStatus("live", true);
         openPlayer(MediaSource.isTypeSupported(msg.mime) ? msg.mime : MIME);
+      } else if (msg.type === "question") {
+        questionEl.textContent = msg.text;
+        counterEl.textContent = `Question ${msg.index + 1} of ${msg.total}`;
       } else if (msg.type === "offline") {
         setStatus("stream offline");
+        questionEl.textContent = "—";
+        counterEl.textContent = "the interview has ended";
         buffer = null;
       }
       return;

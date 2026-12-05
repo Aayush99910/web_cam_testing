@@ -2,14 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Watch — Webcam Stream</title>
+    <title>Watch — Interview</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <main>
-      <h1>Watching</h1>
+      <header class="bar">
+        <h1>Interview</h1>
+        <span id="status" class="pill">connecting…</span>
+      </header>
+      <div class="panel" style="margin-bottom: 16px">
+        <span id="counter" class="muted">waiting for the interview to start</span>
+        <p id="question" class="question">—</p>
+      </div>
       <video id="player" autoplay playsinline controls></video>
-      <div class="row"><span id="status" class="pill">connecting…</span></div>
     </main>
     <script type="module" src="/src/viewer.ts"></script>
   </body>
