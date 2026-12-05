@@ -31,6 +31,8 @@ http; **broadcasting does not** — `getUserMedia` needs a secure context, and
 only `localhost` is exempt. For that, run `./tunnel.sh` in a second terminal
 and use the HTTPS URL it prints.
 
+See [RUNNING.md](RUNNING.md) for day-to-day use, the tunnel, and troubleshooting.
+
 ## Limits
 
 - Chrome/Edge only. Safari has no MediaSource support for webm.
