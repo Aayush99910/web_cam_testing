@@ -5,3 +5,4 @@ __pycache__/
 backend/recordings/
 .DS_Store
 *.log
+logs/
