@@ -1,13 +1,14 @@
 # Webcam stream
 
 Browser webcam → FastAPI over WebSocket → live viewers. One-way broadcast,
-roughly 0.5–1.5s behind. Every broadcast is also saved to `backend/recordings/`.
+roughly 0.3-0.8s behind on a LAN, more through a tunnel. Every broadcast is
+also saved to `backend/recordings/`.
 
 ## How it works
 
 | Piece | Role |
 |---|---|
-| `getUserMedia` + `MediaRecorder` | camera → webm chunks every 500ms |
+| `getUserMedia` + `MediaRecorder` | camera → webm chunks every 200ms |
 | `WS /ws/broadcast` | chunks up; server appends them to a `.webm` file |
 | `WS /ws/view` | server sends each new viewer the webm header, then live chunks |
 | `MediaSource` | viewer appends chunks and seeks to the live edge |

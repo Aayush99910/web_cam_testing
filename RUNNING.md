@@ -1,5 +1,31 @@
 # Running the app
 
+## Cheat sheet
+
+```bash
+./run.sh                      # backend :8200 + frontend :6400
+./tunnel.sh                   # second terminal, only if you need a remote camera
+```
+
+| Want to | Go to |
+|---|---|
+| Broadcast from this Mac | http://localhost:6400/ |
+| Watch on this Mac | http://localhost:6400/view.html |
+| Watch, no frontend running | http://localhost:8200/ |
+| Watch from another device on the wifi | `http://<this-mac-ip>:6400/view.html` |
+| Broadcast from another device | the HTTPS link `./tunnel.sh` prints |
+
+This Mac's IP: `ipconfig getifaddr en0`.
+
+Stop everything:
+
+```bash
+pkill -f "uvicorn main:app"; pkill -f vite; pkill -f "cloudflared tunnel"
+```
+
+Rule of thumb: **prefer the IP, reach for the tunnel only when a camera needs
+HTTPS.** The tunnel is roughly 40x slower per round trip.
+
 ## Do I need the tunnel?
 
 Only to use the **camera from a device that isn't this Mac**.
