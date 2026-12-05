@@ -128,6 +128,32 @@ The name is registered to your account, so `webcam.yourdomain.com` resolves to
 the same tunnel after every restart and reboot. Add that hostname to
 `allowedHosts` in `frontend/vite.config.ts` alongside `.trycloudflare.com`.
 
+## If it feels laggy
+
+Measured round trip to `/api/status` from this Mac:
+
+```
+LAN      ~3ms
+tunnel   ~90-220ms
+```
+
+Every chunk crosses that twice — up to the Mac, back down to each viewer — so
+the tunnel is usually what you are feeling.
+
+**Use the LAN IP when both machines are on the same wifi.** The tunnel is only
+required for a camera on another device; watching never needs it. Switching a
+viewer from the tunnel link to `http://192.168.1.234:6400/view.html` is the
+single biggest win available.
+
+The app is tuned for low latency over raw quality: 200ms chunks, 960x540 at
+24fps, 1.2 Mbps, and viewers snap to the live edge once they drift 0.6s. If you
+would rather have the picture than the speed, raise them in
+`frontend/src/broadcast.ts` — latency rises roughly with the chunk size.
+
+Chunk size sets the floor. A viewer cannot see a frame until the chunk holding
+it is closed, so 200ms chunks mean at least 200ms of lag before the network is
+even involved.
+
 ## When something's off
 
 **Camera permission denied on localhost** — Chrome remembers a refusal per

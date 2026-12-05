@@ -64,9 +64,11 @@
           buffer.mode = "sequence";
           buffer.addEventListener("updateend", () => {
             flush();
+            // Drift builds up whenever a chunk arrives late; snap back to the
+            // live edge well before it is noticeable.
             const b = buffer.buffered;
-            if (b.length && b.end(0) - player.currentTime > 2) {
-              player.currentTime = b.end(0) - 0.3;
+            if (b.length && b.end(0) - player.currentTime > 0.6) {
+              player.currentTime = b.end(0) - 0.1;
             }
           });
           flush();

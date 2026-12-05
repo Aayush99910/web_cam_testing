@@ -18,7 +18,7 @@ startBtn.onclick = async () => {
   startBtn.disabled = true;
   try {
     stream = await navigator.mediaDevices.getUserMedia({
-      video: { width: 1280, height: 720 },
+      video: { width: 960, height: 540, frameRate: 24 },
       audio: true,
     });
   } catch (err) {
@@ -33,11 +33,14 @@ startBtn.onclick = async () => {
   ws.binaryType = "arraybuffer";
 
   ws.onopen = () => {
-    recorder = new MediaRecorder(stream!, { mimeType: MIME, videoBitsPerSecond: 2_500_000 });
+    recorder = new MediaRecorder(stream!, { mimeType: MIME, videoBitsPerSecond: 1_200_000 });
     recorder.ondataavailable = (e) => {
       if (e.data.size > 0 && ws?.readyState === WebSocket.OPEN) ws.send(e.data);
     };
-    recorder.start(500); // emit a chunk every 500ms
+    // Chunk size sets the latency floor: a viewer cannot see frame N until the
+    // chunk holding it is closed and sent. 200ms trades a little overhead for
+    // ~300ms less lag than the 500ms we started with.
+    recorder.start(200);
     stopBtn.disabled = false;
     setStatus("live", true);
   };

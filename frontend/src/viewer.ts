@@ -31,9 +31,11 @@ function openPlayer(mime: string) {
     buffer.addEventListener("updateend", () => {
       flush();
       // stay near the live edge
+      // Drift builds up whenever a chunk arrives late; snap back to the live
+      // edge well before it is noticeable.
       const buffered = buffer!.buffered;
-      if (buffered.length && buffered.end(0) - player.currentTime > 2) {
-        player.currentTime = buffered.end(0) - 0.3;
+      if (buffered.length && buffered.end(0) - player.currentTime > 0.6) {
+        player.currentTime = buffered.end(0) - 0.1;
       }
     });
     flush();
