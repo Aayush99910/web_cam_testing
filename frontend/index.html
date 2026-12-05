@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Go Live — Webcam Stream</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Go live</h1>
+      <video id="preview" autoplay muted playsinline></video>
+      <div class="row">
+        <button id="start">Start streaming</button>
+        <button id="stop" disabled>Stop</button>
+        <span id="status" class="pill">idle</span>
+      </div>
+      <p class="hint">Watch page: <a href="/view.html" target="_blank">/view.html</a></p>
+    </main>
+    <script type="module" src="/src/broadcast.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,25 @@
+:root { color-scheme: dark; }
+body {
+  margin: 0; min-height: 100vh; display: grid; place-items: center;
+  background: #0d0f12; color: #e8eaed;
+  font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+main { width: min(760px, 92vw); padding: 32px 0; }
+h1 { font-size: 22px; margin: 0 0 16px; font-weight: 600; }
+video {
+  width: 100%; aspect-ratio: 16/9; background: #000;
+  border-radius: 12px; border: 1px solid #23272e; object-fit: cover;
+}
+.row { display: flex; gap: 10px; align-items: center; margin-top: 14px; }
+button {
+  padding: 9px 16px; border-radius: 8px; border: 0; cursor: pointer;
+  background: #e8eaed; color: #0d0f12; font-weight: 600; font-size: 14px;
+}
+button:disabled { opacity: .4; cursor: not-allowed; }
+.pill {
+  margin-left: auto; padding: 4px 10px; border-radius: 999px;
+  background: #1a1e24; border: 1px solid #23272e; font-size: 13px; color: #9aa0a6;
+}
+.pill.live { background: #3b1114; border-color: #7f1d22; color: #ff8a8f; }
+.hint { color: #9aa0a6; font-size: 13px; }
+a { color: #8ab4f8; }

@@ -1,0 +1,38 @@
+# Webcam stream
+
+Browser webcam → FastAPI over WebSocket → live viewers. One-way broadcast,
+roughly 0.5–1.5s behind. Every broadcast is also saved to `backend/recordings/`.
+
+## How it works
+
+| Piece | Role |
+|---|---|
+| `getUserMedia` + `MediaRecorder` | camera → webm chunks every 500ms |
+| `WS /ws/broadcast` | chunks up; server appends them to a `.webm` file |
+| `WS /ws/view` | server sends each new viewer the webm header, then live chunks |
+| `MediaSource` | viewer appends chunks and seeks to the live edge |
+
+Vite proxies `/api` and `/ws` to the backend, so the whole app is same-origin
+and a single tunnel covers it.
+
+## Run
+
+```bash
+cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+cd ../frontend && npm install
+cd .. && ./run.sh
+```
+
+- Broadcast: http://localhost:5173/
+- Watch: http://localhost:5173/view.html
+
+On the LAN, swap `localhost` for the machine's IP. Watching works over plain
+http; **broadcasting does not** — `getUserMedia` needs a secure context, and
+only `localhost` is exempt. For that, run `./tunnel.sh` in a second terminal
+and use the HTTPS URL it prints.
+
+## Limits
+
+- Chrome/Edge only. Safari has no MediaSource support for webm.
+- One broadcast at a time — a second broadcaster replaces the first.
+- No auth. Anyone with the URL can watch or broadcast.
