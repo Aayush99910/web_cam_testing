@@ -32,6 +32,11 @@ the backend on exit.
 
 - Broadcast — http://localhost:5173/
 - Watch — http://localhost:5173/view.html
+- Watch on the backend — http://localhost:8000/
+
+That last one is served by FastAPI itself, so it works even with the frontend
+stopped. Handy for checking the stream is really arriving. Broadcasting still
+needs the frontend.
 
 From another device on your wifi, swap `localhost` for this Mac's IP
 (`ipconfig getifaddr en0`). Watching works; broadcasting won't, per above.

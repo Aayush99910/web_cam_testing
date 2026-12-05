@@ -4,7 +4,9 @@ from pathlib import Path
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
+STATIC = Path(__file__).parent / "static"
 RECORDINGS = Path(__file__).parent / "recordings"
 RECORDINGS.mkdir(exist_ok=True)
 
@@ -73,6 +75,12 @@ class Hub:
 
 
 hub = Hub()
+
+
+@app.get("/")
+async def watch():
+    """Watch the live stream straight from the backend, no frontend required."""
+    return FileResponse(STATIC / "watch.html")
 
 
 @app.get("/api/status")
