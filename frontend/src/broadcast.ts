@@ -9,9 +9,9 @@ let stream: MediaStream | null = null;
 let recorder: MediaRecorder | null = null;
 let ws: WebSocket | null = null;
 
-function setStatus(text: string, live = false) {
+function setStatus(text: string, active = false) {
   status.textContent = text;
-  status.classList.toggle("live", live);
+  status.classList.toggle("live", active);
 }
 
 startBtn.onclick = async () => {
@@ -42,7 +42,7 @@ startBtn.onclick = async () => {
     // ~300ms less lag than the 500ms we started with.
     recorder.start(200);
     stopBtn.disabled = false;
-    setStatus("live", true);
+    setStatus("recording", true);
   };
 
   ws.onclose = () => stopStreaming();
@@ -59,7 +59,7 @@ function stopStreaming() {
   ws = null;
   startBtn.disabled = false;
   stopBtn.disabled = true;
-  setStatus("idle");
+  setStatus("not recording");
 }
 
 stopBtn.onclick = stopStreaming;
