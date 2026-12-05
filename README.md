@@ -12,7 +12,6 @@ also saved to `backend/recordings/`.
 | `WS /ws/broadcast` | chunks up; server appends them to a `.webm` file |
 | `WS /ws/view` | server sends each new viewer the webm header, then live chunks |
 | `MediaSource` | viewer appends chunks and seeks to the live edge |
-| question frames | interviewer's current question is relayed to viewers as JSON |
 | `GET /` | backend serves its own viewer page, so `:8200` is watchable alone |
 
 Vite proxies `/api` and `/ws` to the backend, so the whole app is same-origin
@@ -39,8 +38,8 @@ and use the HTTPS URL it prints.
 
 The interview script lives in [`frontend/src/questions.ts`](frontend/src/questions.ts)
 — edit that array and reload. The record page shows the current question with a
-per-question timer, Previous/Next, and a clickable list; whichever question is
-up is pushed to every viewer, including ones who join mid-interview.
+per-question timer, Previous/Next, and a clickable list. The viewer pages show
+video only.
 
 See [RUNNING.md](RUNNING.md) for day-to-day use, the tunnel, and troubleshooting.
 

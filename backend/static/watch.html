@@ -18,12 +18,6 @@
         border-radius: 12px; border: 1px solid #23272e; object-fit: cover;
       }
       .row { display: flex; gap: 10px; align-items: center; margin-top: 14px; }
-      .qbox {
-        background: #14181d; border: 1px solid #23272e; border-radius: 12px;
-        padding: 16px 18px; margin-bottom: 16px;
-      }
-      .muted { color: #9aa0a6; font-size: 13px; }
-      .question { font-size: 19px; line-height: 1.45; font-weight: 500; margin: 8px 0 0; }
       .pill {
         margin-left: auto; padding: 4px 10px; border-radius: 999px;
         background: #1a1e24; border: 1px solid #23272e; font-size: 13px; color: #9aa0a6;
@@ -35,10 +29,6 @@
     <main>
       <h1>Live stream</h1>
       <p class="sub">Served straight from the FastAPI backend — no frontend needed.</p>
-      <div class="qbox">
-        <span id="counter" class="muted">waiting for the interview to start</span>
-        <p id="question" class="question">—</p>
-      </div>
       <video id="player" autoplay playsinline controls muted></video>
       <div class="row">
         <span id="viewers" class="pill" style="margin-left:0">0 watching</span>
@@ -49,8 +39,6 @@
       const player = document.getElementById("player");
       const status = document.getElementById("status");
       const viewers = document.getElementById("viewers");
-      const questionEl = document.getElementById("question");
-      const counterEl = document.getElementById("counter");
       const FALLBACK = "video/webm;codecs=vp8,opus";
 
       const setStatus = (t, live = false) => {
@@ -98,13 +86,8 @@
             if (msg.type === "live") {
               setStatus("live", true);
               openPlayer(MediaSource.isTypeSupported(msg.mime) ? msg.mime : FALLBACK);
-            } else if (msg.type === "question") {
-              questionEl.textContent = msg.text;
-              counterEl.textContent = `Question ${msg.index + 1} of ${msg.total}`;
             } else if (msg.type === "offline") {
               setStatus("stream offline");
-              questionEl.textContent = "—";
-              counterEl.textContent = "the interview has ended";
               buffer = null;
             }
             return;
